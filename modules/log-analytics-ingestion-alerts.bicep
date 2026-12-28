@@ -1,6 +1,9 @@
+metadata name = 'Log Analytics Ingestion Alerts'
+metadata description = 'Deploys scheduled query (KQL) FinOps alerts for Log Analytics workspaces (48-hour billable ingestion spike per DataType and 24-hour billable cap).'
+
 targetScope = 'resourceGroup'
 
-import { logAnalyticsIngestionConfig } from '../types/alert-types.bicep'
+import { logAnalyticsIngestionConfig, tagsMap } from '../types/alert-types.bicep'
 
 @description('Prefix applied to generated alert rule names.')
 param namePrefix string
@@ -21,7 +24,7 @@ param warningActionGroupId string
 param enabled bool = true
 
 @description('Tags applied to all alert rules.')
-param tags object = {}
+param tags tagsMap = {}
 
 var workspaceName = config.?name ?? last(split(config.workspaceId, '/'))
 var workspaceLocation = config.?workspaceLocation ?? defaultLocation
@@ -31,29 +34,35 @@ var dailyCapGb = config.?dailyCapGb ?? 25
 var skipQueryValidation = config.?skipQueryValidation ?? true
 
 // Build KQL with join() instead of raw triple-quoted strings so Bicep interpolates thresholds.
-var ingestionSpikeQuery = join([
-  'let spikeMultiplier = ${spikeMultiplier}.0;'
-  'let minHourlyMB = ${minSpikeHourlyMb}.0;'
-  'let currentHour = Usage'
-  '  | where TimeGenerated > ago(1h) and IsBillable == true'
-  '  | summarize CurrentHourMB = round(sum(Quantity), 2) by DataType;'
-  'let baseline = Usage'
-  '  | where TimeGenerated between (ago(48h) .. ago(1h)) and IsBillable == true'
-  '  | summarize BaselineTotalMB = sum(Quantity) by DataType'
-  '  | extend BaselineAvgMB = round(BaselineTotalMB / 47.0, 2);'
-  'currentHour'
-  '| join kind=leftouter baseline on DataType'
-  '| extend BaselineAvgMB = coalesce(BaselineAvgMB, 0.0)'
-  '| extend SpikeRatio = iff(BaselineAvgMB > 0.0, round(CurrentHourMB / BaselineAvgMB, 2), CurrentHourMB)'
-  '| where CurrentHourMB >= minHourlyMB and (BaselineAvgMB == 0.0 or SpikeRatio >= spikeMultiplier)'
-  '| project DataType, CurrentHourMB, BaselineAvgMB, SpikeRatio'
-], '\n')
+var ingestionSpikeQuery = join(
+  [
+    'let spikeMultiplier = ${spikeMultiplier}.0;'
+    'let minHourlyMB = ${minSpikeHourlyMb}.0;'
+    'let currentHour = Usage'
+    '  | where TimeGenerated > ago(1h) and IsBillable == true'
+    '  | summarize CurrentHourMB = round(sum(Quantity), 2) by DataType;'
+    'let baseline = Usage'
+    '  | where TimeGenerated between (ago(48h) .. ago(1h)) and IsBillable == true'
+    '  | summarize BaselineTotalMB = sum(Quantity) by DataType'
+    '  | extend BaselineAvgMB = round(BaselineTotalMB / 47.0, 2);'
+    'currentHour'
+    '| join kind=leftouter baseline on DataType'
+    '| extend BaselineAvgMB = coalesce(BaselineAvgMB, 0.0)'
+    '| extend SpikeRatio = iff(BaselineAvgMB > 0.0, round(CurrentHourMB / BaselineAvgMB, 2), CurrentHourMB)'
+    '| where CurrentHourMB >= minHourlyMB and (BaselineAvgMB == 0.0 or SpikeRatio >= spikeMultiplier)'
+    '| project DataType, CurrentHourMB, BaselineAvgMB, SpikeRatio'
+  ],
+  '\n'
+)
 
-var dailyCapQuery = join([
-  'Usage'
-  '| where IsBillable == true'
-  '| summarize TotalBillableGB = round(sum(Quantity) / 1024.0, 2)'
-], '\n')
+var dailyCapQuery = join(
+  [
+    'Usage'
+    '| where IsBillable == true'
+    '| summarize TotalBillableGB = round(sum(Quantity) / 1024.0, 2)'
+  ],
+  '\n'
+)
 
 resource ingestionSpikeAlert 'Microsoft.Insights/scheduledQueryRules@2023-12-01' = {
   name: '${namePrefix}-law-${workspaceName}-ingestion-spike'

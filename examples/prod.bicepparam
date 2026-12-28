@@ -1,6 +1,6 @@
 using '../main.bicep'
 
-// Production two-tier routing with custom thresholds for API, worker, Service Bus, and Log Analytics.
+// Production two-tier routing showcasing all 11 AMBA-aligned alert packs.
 param workloadName = 'orders'
 param environment = 'prod'
 param location = 'eastus2'
@@ -101,3 +101,86 @@ param logAnalyticsWorkspaces = [
     skipQueryValidation: true
   }
 ]
+
+param appServices = [
+  {
+    siteResourceId: '/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-orders-prod/providers/Microsoft.Web/sites/app-orders-web'
+    appServicePlanId: '/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-orders-prod/providers/Microsoft.Web/serverfarms/asp-orders-prod'
+    name: 'web'
+    http5xxThreshold: 10
+    responseTimeThresholdSec: 3
+    planCpuThresholdPercent: 80
+    planMemoryThresholdPercent: 85
+  }
+]
+
+param sqlDatabases = [
+  {
+    databaseId: '/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-orders-prod/providers/Microsoft.Sql/servers/sql-orders-prod/databases/sqldb-orders'
+    name: 'orders-db'
+    cpuThresholdPercent: 85
+    dtuThresholdPercent: 0
+    storageThresholdPercent: 85
+    deadlockThreshold: 1
+    failedConnectionsThreshold: 5
+  }
+]
+
+param postgresFlexibleServers = [
+  {
+    serverId: '/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-orders-prod/providers/Microsoft.DBforPostgreSQL/flexibleServers/pg-orders-prod'
+    name: 'orders-pg'
+    cpuThresholdPercent: 85
+    memoryThresholdPercent: 85
+    storageThresholdPercent: 85
+    iopsThresholdPercent: 85
+    activeConnectionsThreshold: 150
+  }
+]
+
+param storageAccounts = [
+  {
+    storageAccountId: '/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-orders-prod/providers/Microsoft.Storage/storageAccounts/stordersprod001'
+    name: 'orders-st'
+    minAvailabilityPercent: 99
+    e2eLatencyThresholdMs: 1000
+    errorTransactionsThreshold: 10
+  }
+]
+
+param keyVaults = [
+  {
+    vaultId: '/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-orders-prod/providers/Microsoft.KeyVault/vaults/kv-orders-prod'
+    name: 'orders-kv'
+    minAvailabilityPercent: 99
+    saturationThresholdPercent: 75
+    latencyThresholdMs: 1000
+  }
+]
+
+param cosmosDbAccounts = [
+  {
+    accountId: '/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-orders-prod/providers/Microsoft.DocumentDB/databaseAccounts/cosmos-orders-prod'
+    name: 'orders-cosmos'
+    normalizedRuThresholdPercent: 85
+    throttled429Threshold: 10
+    serverLatencyThresholdMs: 50
+  }
+]
+
+param aksClusters = [
+  {
+    clusterId: '/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-orders-prod/providers/Microsoft.ContainerService/managedClusters/aks-orders-prod'
+    name: 'orders-aks'
+    nodeCpuThresholdPercent: 85
+    nodeMemoryThresholdPercent: 85
+    nodeDiskThresholdPercent: 85
+    unhealthyPodsThreshold: 1
+  }
+]
+
+param healthAlerts = {
+  serviceHealthEnabled: true
+  resourceHealthEnabled: true
+  resourceHealthScopeId: '/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-orders-prod'
+}

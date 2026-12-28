@@ -4,6 +4,11 @@ set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$REPO_ROOT"
 
+FIX_FORMAT=false
+if [[ "${1:-}" == "--fix" ]]; then
+  FIX_FORMAT=true
+fi
+
 if command -v bicep >/dev/null 2>&1; then
   BICEP=(bicep)
 elif command -v az >/dev/null 2>&1; then
@@ -16,6 +21,17 @@ fi
 check_bicep_file() {
   local file="$1"
   local output
+
+  if [[ "$FIX_FORMAT" == true ]]; then
+    echo "--> formatting $file"
+    "${BICEP[@]}" format "$file" >/dev/null
+  else
+    echo "--> checking format $file"
+    if ! diff -u "$file" <("${BICEP[@]}" format "$file" --stdout) >/dev/null; then
+      echo "Error: $file is not canonically formatted. Run './scripts/validate.sh --fix' or 'bicep format $file'." >&2
+      exit 1
+    fi
+  fi
 
   echo "--> linting $file"
   if ! output="$("${BICEP[@]}" lint "$file" 2>&1)"; then
@@ -66,4 +82,4 @@ for f in examples/*.bicepparam; do
   check_bicepparam_file "$f"
 done
 
-echo "All Bicep templates, modules, types, and parameter files passed with zero warnings."
+echo "All Bicep templates, modules, types, and parameter files passed formatting, lint, and build checks with zero warnings."

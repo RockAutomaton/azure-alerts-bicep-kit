@@ -1,6 +1,9 @@
+metadata name = 'Container Apps Metric Alerts'
+metadata description = 'Deploys opinionated Azure Monitor metric alerts for Azure Container Apps (CPU, memory, restart loops, HTTP 5xx, and optional minimum replicas).'
+
 targetScope = 'resourceGroup'
 
-import { containerAppTargetConfig } from '../types/alert-types.bicep'
+import { containerAppTargetConfig, tagsMap } from '../types/alert-types.bicep'
 
 @description('Prefix applied to generated alert rule names.')
 param namePrefix string
@@ -18,7 +21,7 @@ param warningActionGroupId string
 param enabled bool = true
 
 @description('Tags applied to all alert rules.')
-param tags object = {}
+param tags tagsMap = {}
 
 var appName = target.?name ?? last(split(target.resourceId, '/'))
 var cpuThreshold = target.?cpuThresholdPercent ?? 85

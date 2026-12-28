@@ -1,3 +1,6 @@
+metadata name = 'Azure Monitor Action Group'
+metadata description = 'Deploys an Azure Monitor Action Group with Common Alert Schema enabled by default across email, webhook (optional Entra ID auth), SMS, and ARM role receivers.'
+
 targetScope = 'resourceGroup'
 
 import {
@@ -5,6 +8,7 @@ import {
   webhookReceiverConfig
   smsReceiverConfig
   armRoleReceiverConfig
+  tagsMap
 } from '../types/alert-types.bicep'
 
 @description('Resource name of the Azure Monitor Action Group.')
@@ -31,7 +35,7 @@ param smsReceivers smsReceiverConfig[] = []
 param armRoleReceivers armRoleReceiverConfig[] = []
 
 @description('Tags applied to the Action Group.')
-param tags object = {}
+param tags tagsMap = {}
 
 resource actionGroup 'Microsoft.Insights/actionGroups@2023-01-01' = {
   name: name

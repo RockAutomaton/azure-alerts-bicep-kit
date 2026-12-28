@@ -1,6 +1,9 @@
+metadata name = 'Service Bus DLQ and Reliability Alerts'
+metadata description = 'Deploys opinionated Azure Monitor metric alerts for Azure Service Bus namespaces (DLQ depth warning/critical, server errors, and throttled requests) split by EntityName.'
+
 targetScope = 'resourceGroup'
 
-import { serviceBusConfig } from '../types/alert-types.bicep'
+import { serviceBusConfig, tagsMap } from '../types/alert-types.bicep'
 
 @description('Prefix applied to generated alert rule names.')
 param namePrefix string
@@ -18,7 +21,7 @@ param warningActionGroupId string
 param enabled bool = true
 
 @description('Tags applied to all alert rules.')
-param tags object = {}
+param tags tagsMap = {}
 
 var namespaceName = config.?name ?? last(split(config.namespaceId, '/'))
 var dlqWarningThreshold = config.?dlqWarningThreshold ?? 1

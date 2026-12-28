@@ -1,0 +1,30 @@
+name: Validate Bicep
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Format, lint, and build Bicep
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Ensure Bicep CLI is available
+        run: |
+          if ! command -v bicep >/dev/null 2>&1; then
+            az bicep install
+          fi
+          bicep --version || az bicep version
+
+      - name: Run validation script
+        run: ./scripts/validate.sh
