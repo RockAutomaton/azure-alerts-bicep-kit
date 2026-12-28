@@ -1,0 +1,12 @@
+# Compiled ARM templates
+main.json
+modules/*.json
+types/*.json
+examples/*.json
+*.parameters.json
+
+# Local environment parameter overrides
+*.local.bicepparam
+
+# macOS metadata
+.DS_Store
