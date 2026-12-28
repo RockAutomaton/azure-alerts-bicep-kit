@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   validate:
-    name: Format, lint, and build Bicep
+    name: Format, lint, build, and contract tests
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -26,5 +26,17 @@ jobs:
           fi
           bicep --version || az bicep version
 
-      - name: Run validation script
+      - name: Run formatting, lint, build, and contract tests
         run: ./scripts/validate.sh
+
+  ps-rule:
+    name: PSRule for Azure
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run PSRule analysis
+        uses: microsoft/ps-rule@v2.9.0
+        with:
+          modules: PSRule.Rules.Azure

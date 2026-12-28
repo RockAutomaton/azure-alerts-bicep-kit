@@ -37,7 +37,7 @@ resource dlqWarningAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = {
   location: 'global'
   tags: tags
   properties: {
-    description: 'Service Bus namespace ${namespaceName} has at least ${dlqWarningThreshold} dead-lettered message(s) in an entity over 5 minutes.'
+    description: 'Service Bus namespace ${namespaceName} has at least ${dlqWarningThreshold} dead-lettered message(s) in an entity over 5 minutes. Runbook: docs/runbooks/service-bus-dlq.md'
     severity: 2
     enabled: enabled
     scopes: [
@@ -80,7 +80,7 @@ resource dlqCriticalAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = {
   location: 'global'
   tags: tags
   properties: {
-    description: 'Service Bus namespace ${namespaceName} has at least ${dlqCriticalThreshold} dead-lettered messages in an entity over 5 minutes.'
+    description: 'Service Bus namespace ${namespaceName} has at least ${dlqCriticalThreshold} dead-lettered messages in an entity over 5 minutes. Runbook: docs/runbooks/service-bus-dlq.md'
     severity: 1
     enabled: enabled
     scopes: [

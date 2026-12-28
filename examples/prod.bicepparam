@@ -1,6 +1,6 @@
 using '../main.bicep'
 
-// Production two-tier routing showcasing all 11 AMBA-aligned alert packs.
+// Production two-tier routing showcasing all 14 AMBA-aligned alert packs, maintenance suppression, and workbook.
 param workloadName = 'orders'
 param environment = 'prod'
 param location = 'eastus2'
@@ -183,4 +183,57 @@ param healthAlerts = {
   serviceHealthEnabled: true
   resourceHealthEnabled: true
   resourceHealthScopeId: '/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-orders-prod'
+}
+
+param applicationGateways = [
+  {
+    gatewayId: '/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-orders-prod/providers/Microsoft.Network/applicationGateways/agw-orders-prod'
+    name: 'orders-agw'
+    unhealthyHostThreshold: 1
+    http5xxThreshold: 10
+    failedRequestsThreshold: 10
+  }
+]
+
+param redisCaches = [
+  {
+    cacheId: '/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-orders-prod/providers/Microsoft.Cache/redis/redis-orders-prod'
+    name: 'orders-redis'
+    usedMemoryThresholdPercent: 85
+    serverLoadThresholdPercent: 80
+    connectedClientsThreshold: 500
+  }
+]
+
+param virtualMachines = [
+  {
+    vmId: '/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-orders-prod/providers/Microsoft.Compute/virtualMachines/vm-orders-batch-01'
+    name: 'batch-01'
+    cpuThresholdPercent: 85
+    minAvailableMemoryMb: 512
+    osDiskQueueDepthThreshold: 32
+  }
+]
+
+param maintenanceWindows = [
+  {
+    name: 'orders-prod-weekly-patching'
+    description: 'Suppress alert notifications during Sunday patching window (01:00-04:00 UTC).'
+    scopes: [
+      '/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-orders-prod'
+    ]
+    timeZone: 'UTC'
+    daysOfWeek: [
+      'Sunday'
+    ]
+    startTime: '01:00:00'
+    endTime: '04:00:00'
+    enabled: true
+  }
+]
+
+param workbook = {
+  enabled: true
+  displayName: 'Orders Prod — Alerts & Ingestion Overview'
+  location: 'eastus2'
 }

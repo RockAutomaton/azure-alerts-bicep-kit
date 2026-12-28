@@ -78,7 +78,7 @@ resource throttled429Alert 'Microsoft.Insights/metricAlerts@2018-03-01' = if (th
   location: 'global'
   tags: tags
   properties: {
-    description: 'Cosmos DB account ${cosmosName} returned at least ${throttled429Threshold} HTTP 429 rate-limited responses over 5 minutes.'
+    description: 'Cosmos DB account ${cosmosName} returned at least ${throttled429Threshold} HTTP 429 rate-limited responses over 5 minutes. Runbook: docs/runbooks/cosmos-db-throttling.md'
     severity: 1
     enabled: enabled
     scopes: [

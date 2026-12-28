@@ -1,0 +1,42 @@
+{
+  "version": "Notebook/1.0",
+  "items": [
+    {
+      "type": 1,
+      "content": {
+        "json": "# Azure Monitor Alerts Overview\nSingle-pane operational dashboard deployed by `azure-alerts-bicep-kit` covering active alerts by severity and 24-hour billable Log Analytics ingestion."
+      },
+      "name": "header"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "alertsmanagementresources | where type == 'microsoft.alertsmanagement/alerts' | extend severity = tostring(properties.essentials.severity), monitorService = tostring(properties.essentials.monitorService), alertState = tostring(properties.essentials.alertState) | where alertState == 'New' or alertState == 'Acknowledged' | summarize ActiveAlerts = count() by severity, monitorService | order by severity asc",
+        "size": 0,
+        "title": "Active Alerts by Severity and Monitor Service",
+        "queryType": 1,
+        "resourceType": "microsoft.resourcegraph/resources",
+        "visualization": "table"
+      },
+      "name": "active-alerts-summary"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "Usage | where TimeGenerated > ago(24h) and IsBillable == true | summarize BillableGB = round(sum(Quantity) / 1024.0, 2) by DataType | order by BillableGB desc | take 20",
+        "size": 0,
+        "title": "Top 20 Billable Log Analytics Tables (Last 24h)",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "visualization": "barchart"
+      },
+      "name": "law-ingestion-top-tables"
+    }
+  ],
+  "fallbackResourceIds": [
+    "Azure Monitor"
+  ],
+  "$schema": "https://github.com/Microsoft/Application-Insights-Workbooks/blob/master/schema/workbook.json"
+}

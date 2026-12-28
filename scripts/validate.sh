@@ -82,4 +82,9 @@ for f in examples/*.bicepparam; do
   check_bicepparam_file "$f"
 done
 
-echo "All Bicep templates, modules, types, and parameter files passed formatting, lint, and build checks with zero warnings."
+if [[ -d tests ]] && command -v python3 >/dev/null 2>&1; then
+  echo "--> running contract tests"
+  python3 -m unittest discover -s tests -v
+fi
+
+echo "All Bicep templates, modules, types, parameter files, and contract tests passed with zero warnings."

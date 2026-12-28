@@ -19,6 +19,11 @@ import {
   cosmosDbConfig
   aksClusterConfig
   healthAlertsConfig
+  appGatewayConfig
+  redisCacheConfig
+  virtualMachineConfig
+  maintenanceWindowConfig
+  workbookConfig
   containerAppAlertsOutput
   serviceBusAlertsOutput
   logAnalyticsAlertsOutput
@@ -30,6 +35,10 @@ import {
   cosmosDbAlertsOutput
   aksAlertsOutput
   healthAlertsOutput
+  appGatewayAlertsOutput
+  redisCacheAlertsOutput
+  virtualMachineAlertsOutput
+  maintenanceWindowOutput
 } from './types/alert-types.bicep'
 
 @description('Workload identifier used in alert rule and Action Group names.')
@@ -108,6 +117,21 @@ param aksClusters aksClusterConfig[] = []
 @description('Optional Service Health and Resource Health Activity Log alerts.')
 param healthAlerts healthAlertsConfig = {}
 
+@description('Azure Application Gateways to monitor. Omit or pass [] to skip.')
+param applicationGateways appGatewayConfig[] = []
+
+@description('Azure Cache for Redis instances to monitor. Omit or pass [] to skip.')
+param redisCaches redisCacheConfig[] = []
+
+@description('Azure Virtual Machines to monitor. Omit or pass [] to skip.')
+param virtualMachines virtualMachineConfig[] = []
+
+@description('Optional recurring weekly Alert Processing Rules for planned maintenance notification suppression.')
+param maintenanceWindows maintenanceWindowConfig[] = []
+
+@description('Optional shared Azure Monitor Workbook for active alert triage and Log Analytics ingestion visibility.')
+param workbook workbookConfig = {}
+
 var namePrefix = '${workloadName}-${environment}'
 var mergedTags = union(
   {
@@ -128,6 +152,11 @@ var criticalShortName = '${shortPrefix}crit'
 var warningShortName = '${shortPrefix}warn'
 
 var deployHealthAlerts = (healthAlerts.?serviceHealthEnabled ?? false) || (healthAlerts.?resourceHealthEnabled ?? false)
+var deployWorkbook = workbook.?enabled ?? false
+var workbookSourceId = workbook.?sourceResourceId ?? (!empty(logAnalyticsWorkspaces)
+  ? logAnalyticsWorkspaces[0].workspaceId
+  : 'azure monitor')
+var workbookLocation = workbook.?location ?? location
 
 module criticalActionGroup './modules/action-group.bicep' = if (createCriticalActionGroup) {
   name: take('${namePrefix}-ag-critical', 64)
@@ -324,6 +353,69 @@ module healthAlertModule './modules/activity-log-health-alerts.bicep' = if (depl
   }
 }
 
+module appGatewayAlertModules './modules/app-gateway-alerts.bicep' = [
+  for (agw, i) in applicationGateways: {
+    name: take('${namePrefix}-agw-alerts-${i}', 64)
+    params: {
+      namePrefix: namePrefix
+      config: agw
+      criticalActionGroupId: resolvedCriticalActionGroupId
+      warningActionGroupId: resolvedWarningActionGroupId
+      enabled: alertsEnabled
+      tags: mergedTags
+    }
+  }
+]
+
+module redisAlertModules './modules/redis-cache-alerts.bicep' = [
+  for (redis, i) in redisCaches: {
+    name: take('${namePrefix}-redis-alerts-${i}', 64)
+    params: {
+      namePrefix: namePrefix
+      config: redis
+      criticalActionGroupId: resolvedCriticalActionGroupId
+      warningActionGroupId: resolvedWarningActionGroupId
+      enabled: alertsEnabled
+      tags: mergedTags
+    }
+  }
+]
+
+module virtualMachineAlertModules './modules/virtual-machine-alerts.bicep' = [
+  for (vm, i) in virtualMachines: {
+    name: take('${namePrefix}-vm-alerts-${i}', 64)
+    params: {
+      namePrefix: namePrefix
+      config: vm
+      criticalActionGroupId: resolvedCriticalActionGroupId
+      warningActionGroupId: resolvedWarningActionGroupId
+      enabled: alertsEnabled
+      tags: mergedTags
+    }
+  }
+]
+
+module maintenanceWindowModules './modules/alert-processing-rule.bicep' = [
+  for (window, i) in maintenanceWindows: {
+    name: take('${namePrefix}-maint-rule-${i}', 64)
+    params: {
+      config: window
+      tags: mergedTags
+    }
+  }
+]
+
+module alertsWorkbookModule './modules/alerts-workbook.bicep' = if (deployWorkbook) {
+  name: take('${namePrefix}-alerts-workbook', 64)
+  params: {
+    namePrefix: namePrefix
+    location: workbookLocation
+    displayName: workbook.?displayName ?? '${namePrefix} Alerts Overview'
+    sourceResourceId: workbookSourceId
+    tags: mergedTags
+  }
+}
+
 @description('Resource ID of the Action Group receiving Sev 1 (critical) alerts.')
 output criticalActionGroupId string = resolvedCriticalActionGroupId
 
@@ -443,3 +535,44 @@ output healthAlertIds healthAlertsOutput = {
   serviceHealthAlertId: deployHealthAlerts ? healthAlertModule.outputs.serviceHealthAlertId : ''
   resourceHealthAlertId: deployHealthAlerts ? healthAlertModule.outputs.resourceHealthAlertId : ''
 }
+
+@description('Deployed Application Gateway alert rule IDs.')
+output appGatewayAlerts appGatewayAlertsOutput[] = [
+  for (agw, i) in applicationGateways: {
+    name: agw.?name ?? last(split(agw.gatewayId, '/'))
+    unhealthyHostsAlertId: appGatewayAlertModules[i].outputs.unhealthyHostsAlertId
+    http5xxAlertId: appGatewayAlertModules[i].outputs.http5xxAlertId
+    failedRequestsAlertId: appGatewayAlertModules[i].outputs.failedRequestsAlertId
+  }
+]
+
+@description('Deployed Azure Cache for Redis alert rule IDs.')
+output redisCacheAlerts redisCacheAlertsOutput[] = [
+  for (redis, i) in redisCaches: {
+    name: redis.?name ?? last(split(redis.cacheId, '/'))
+    usedMemoryAlertId: redisAlertModules[i].outputs.usedMemoryAlertId
+    serverLoadAlertId: redisAlertModules[i].outputs.serverLoadAlertId
+    connectedClientsAlertId: redisAlertModules[i].outputs.connectedClientsAlertId
+  }
+]
+
+@description('Deployed Virtual Machine alert rule IDs.')
+output virtualMachineAlerts virtualMachineAlertsOutput[] = [
+  for (vm, i) in virtualMachines: {
+    name: vm.?name ?? last(split(vm.vmId, '/'))
+    cpuAlertId: virtualMachineAlertModules[i].outputs.cpuAlertId
+    availableMemoryAlertId: virtualMachineAlertModules[i].outputs.availableMemoryAlertId
+    osDiskQueueAlertId: virtualMachineAlertModules[i].outputs.osDiskQueueAlertId
+  }
+]
+
+@description('Deployed maintenance window Alert Processing Rule IDs.')
+output maintenanceWindowRules maintenanceWindowOutput[] = [
+  for (window, i) in maintenanceWindows: {
+    name: maintenanceWindowModules[i].outputs.name
+    id: maintenanceWindowModules[i].outputs.id
+  }
+]
+
+@description('Resource ID of the deployed Azure Monitor Workbook, or empty string if disabled.')
+output workbookId string = deployWorkbook ? alertsWorkbookModule.outputs.id : ''

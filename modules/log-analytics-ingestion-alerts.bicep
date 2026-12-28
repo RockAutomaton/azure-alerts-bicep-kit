@@ -69,7 +69,7 @@ resource ingestionSpikeAlert 'Microsoft.Insights/scheduledQueryRules@2023-12-01'
   location: workspaceLocation
   tags: tags
   properties: {
-    description: 'Billable Log Analytics ingestion in ${workspaceName} spiked >= ${spikeMultiplier}x the 47-hour rolling average (floor: ${minSpikeHourlyMb} MB/hr) for one or more DataType tables.'
+    description: 'Billable Log Analytics ingestion in ${workspaceName} spiked >= ${spikeMultiplier}x the 47-hour rolling average (floor: ${minSpikeHourlyMb} MB/hr) for one or more DataType tables. Runbook: docs/runbooks/log-analytics-ingestion-spike.md'
     severity: 2
     enabled: enabled
     scopes: [
@@ -114,6 +114,7 @@ resource ingestionSpikeAlert 'Microsoft.Insights/scheduledQueryRules@2023-12-01'
         workspaceName: workspaceName
         spikeMultiplier: string(spikeMultiplier)
         minSpikeHourlyMb: string(minSpikeHourlyMb)
+        runbook: 'docs/runbooks/log-analytics-ingestion-spike.md'
       }
     }
   }
@@ -124,7 +125,7 @@ resource dailyCapAlert 'Microsoft.Insights/scheduledQueryRules@2023-12-01' = if 
   location: workspaceLocation
   tags: tags
   properties: {
-    description: '24-hour billable Log Analytics ingestion in ${workspaceName} reached or exceeded the ${dailyCapGb} GB FinOps guardrail.'
+    description: '24-hour billable Log Analytics ingestion in ${workspaceName} reached or exceeded the ${dailyCapGb} GB FinOps guardrail. Runbook: docs/runbooks/log-analytics-ingestion-spike.md'
     severity: 1
     enabled: enabled
     scopes: [
@@ -157,6 +158,7 @@ resource dailyCapAlert 'Microsoft.Insights/scheduledQueryRules@2023-12-01' = if 
         alertCategory: 'LogAnalyticsDailyCap'
         workspaceName: workspaceName
         dailyCapGb: string(dailyCapGb)
+        runbook: 'docs/runbooks/log-analytics-ingestion-spike.md'
       }
     }
   }

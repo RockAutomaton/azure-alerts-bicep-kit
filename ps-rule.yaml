@@ -1,0 +1,23 @@
+# PSRule for Azure configuration for azure-alerts-bicep-kit.
+# Expands .bicepparam files against main.bicep with concrete parameter values.
+
+requires:
+  PSRule.Rules.Azure: '>=1.34.2'
+
+include:
+  module:
+    - PSRule.Rules.Azure
+
+configuration:
+  AZURE_BICEP_FILE_EXPANSION: true
+  AZURE_BICEP_PARAMS_FILE_EXPANSION: true
+  AZURE_BICEP_CHECK_TOOL: true
+
+input:
+  pathIgnore:
+    - '**'
+    - '!examples/*.bicepparam'
+
+output:
+  culture:
+    - en-US

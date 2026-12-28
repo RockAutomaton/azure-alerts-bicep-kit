@@ -107,7 +107,7 @@ resource restartsAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = {
   location: 'global'
   tags: tags
   properties: {
-    description: 'Container App ${appName} recorded at least ${restartThreshold} container restarts in 15 minutes (possible crash loop or OOM).'
+    description: 'Container App ${appName} recorded at least ${restartThreshold} container restarts in 15 minutes (possible crash loop or OOM). Runbook: docs/runbooks/container-apps-crash-loop.md'
     severity: 1
     enabled: enabled
     scopes: [

@@ -1,22 +1,32 @@
 # azure-alerts-bicep-kit
 
-Modular, opinionated, production-ready Azure Monitor alert rules in Bicep—aligned with Microsoft's [Azure Monitor Baseline Alerts (AMBA)](https://azure.github.io/azure-monitor-baseline-alerts/) and Azure Verified Modules (AVM) Bicep best practices.
+[![Validate Bicep](https://github.com/RockAutomaton/azure-alerts-bicep-kit/actions/workflows/validate.yml/badge.svg)](https://github.com/RockAutomaton/azure-alerts-bicep-kit/actions/workflows/validate.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Bicep](https://img.shields.io/badge/IaC-Bicep-0078D4?logo=microsoftazure&logoColor=white)](https://learn.microsoft.com/azure/azure-resource-manager/bicep/)
+[![AMBA Aligned](https://img.shields.io/badge/Baseline-AMBA%20Aligned-2ea44f)](https://azure.github.io/azure-monitor-baseline-alerts/)
 
-Covers **11 opt-in alert packs** plus **two-tier Action Groups** with strict zero-warning linting, canonical formatting, and CI validation.
+Modular, opinionated, production-ready Azure Monitor Observability-as-Code kit in Bicep—aligned with Microsoft's [Azure Monitor Baseline Alerts (AMBA)](https://azure.github.io/azure-monitor-baseline-alerts/) and Azure Verified Modules (AVM) best practices.
+
+Includes **14 opt-in alert packs**, **two-tier Action Groups**, **maintenance-window Alert Processing Rules**, a shared **Azure Monitor Workbook**, **linked SRE triage runbooks**, zero-dependency **contract tests**, and **PSRule for Azure** CI.
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-  subgraph Signals["Azure Resources"]
-    COMPUTE["Compute & Apps<br/>Container Apps, App Service + Plan, AKS"]
-    DATA["Data & State<br/>Azure SQL, PostgreSQL Flexible,<br/>Cosmos DB, Storage, Key Vault"]
+  subgraph Signals["Azure Resources (14 Packs)"]
+    COMPUTE["Compute & Ingress<br/>Container Apps, App Service + Plan,<br/>AKS, App Gateway, VMs"]
+    DATA["Data, Cache & Security<br/>Azure SQL, PostgreSQL Flexible,<br/>Cosmos DB, Redis, Storage, Key Vault"]
     OPS["Messaging, Logs & Health<br/>Service Bus DLQ, Log Analytics KQL,<br/>Service & Resource Health"]
   end
 
   subgraph Severity["Alert Severity Tier"]
     SEV1["Sev 1 — Critical<br/>(autoMitigate: true)"]
     SEV2["Sev 2 — Warning<br/>(autoMitigate: true)"]
+  end
+
+  subgraph Control["Suppression & Visibility"]
+    APR["Alert Processing Rules<br/>(Weekly Maintenance Windows)"]
+    WB["Azure Monitor Workbook<br/>(Active Alerts + Ingestion)"]
   end
 
   subgraph Routing["Action Groups (Common Alert Schema)"]
@@ -30,37 +40,59 @@ flowchart LR
   DATA --> SEV2
   OPS --> SEV1
   OPS --> SEV2
-  SEV1 --> AGC
-  SEV2 --> AGW
+  SEV1 --> APR --> AGC
+  SEV2 --> APR --> AGW
+  SEV1 -.-> WB
+  SEV2 -.-> WB
 ```
 
 ## Repository Structure
 
 ```text
 .
-├── .github/workflows/validate.yml          # CI: format, lint, and build checks
-├── bicepconfig.json                        # Strict Bicep analyzer rules + formatting config
+├── .github/
+│   ├── dependabot.yml                      # Weekly GitHub Actions dependency updates
+│   └── workflows/validate.yml              # CI: format, lint, build, contract tests & PSRule
+├── bicepconfig.json                        # Strict 25-rule Bicep analyzer + formatting config
+├── ps-rule.yaml                            # PSRule for Azure configuration
 ├── main.bicep                              # Top-level orchestrator (resourceGroup scope)
 ├── types/
 │   └── alert-types.bicep                   # Shared @export() config, tagsMap, and output types
+├── dashboards/
+│   └── alerts-overview.workbook.json       # Shared Azure Monitor Workbook definition
+├── docs/
+│   └── runbooks/                           # Actionable SRE triage runbooks linked from alerts
+│       ├── container-apps-crash-loop.md
+│       ├── cosmos-db-throttling.md
+│       ├── log-analytics-ingestion-spike.md
+│       └── service-bus-dlq.md
 ├── modules/
 │   ├── action-group.bicep                  # Action Group (Email, Webhook + Entra auth, SMS, RBAC)
 │   ├── activity-log-health-alerts.bicep    # Service Health & Resource Health Activity Log alerts
 │   ├── aks-alerts.bicep                    # AKS nodepool & pod-phase metric alerts
+│   ├── alert-processing-rule.bicep         # Weekly maintenance suppression rules
+│   ├── alerts-workbook.bicep               # Shared Azure Monitor Workbook deployment
+│   ├── app-gateway-alerts.bicep            # Application Gateway backend/5xx/failure alerts
 │   ├── app-service-alerts.bicep            # App Service site + optional Plan metric alerts
 │   ├── container-apps-alerts.bicep         # Container Apps metric alerts
-│   ├── cosmos-db-alerts.bicep              # Cosmos DB RU, 429 throttling & latency metric alerts
+│   ├── cosmos-db-alerts.bicep              # Cosmos DB RU, 429 throttling & latency alerts
 │   ├── key-vault-alerts.bicep              # Key Vault availability, saturation & latency alerts
 │   ├── log-analytics-ingestion-alerts.bicep# Log Analytics KQL spike & 24h cap FinOps alerts
 │   ├── postgresql-flexible-alerts.bicep    # PostgreSQL Flexible Server metric alerts
+│   ├── redis-cache-alerts.bicep            # Azure Cache for Redis memory, load & client alerts
 │   ├── service-bus-dlq-alerts.bicep        # Service Bus DLQ, server errors & throttling alerts
 │   ├── sql-database-alerts.bicep           # Azure SQL Database metric alerts
-│   └── storage-account-alerts.bicep        # Storage Account availability, latency & error alerts
+│   ├── storage-account-alerts.bicep        # Storage Account availability, latency & error alerts
+│   └── virtual-machine-alerts.bicep        # VM CPU, available memory & OS disk queue alerts
 ├── examples/
 │   ├── minimal.bicepparam                  # Single-tier Action Group using opinionated defaults
-│   └── prod.bicepparam                     # Two-tier routing across all 11 alert packs
-└── scripts/
-    └── validate.sh                         # Format check (--fix supported), lint & compile
+│   └── prod.bicepparam                     # Two-tier routing across all 14 packs, APR & workbook
+├── tests/
+│   └── test_bicep_contracts.py             # Zero-dependency compiled ARM contract test suite
+├── scripts/
+│   └── validate.sh                         # Format check (--fix), lint, build & contract tests
+├── CHANGELOG.md
+└── LICENSE
 ```
 
 ## Quickstart: One-Command Deployment
@@ -100,11 +132,11 @@ az deployment group create \
   --parameters prod.local.bicepparam
 ```
 
-> **Tip:** Every alert pack activates automatically when its parameter array is non-empty (or when `serviceHealthEnabled` / `resourceHealthEnabled` is `true`). Omit any parameter to skip that module. Pass `existingCriticalActionGroupId` (and optionally `existingWarningActionGroupId`) to reuse existing Action Groups.
+> **Tip:** Every alert pack activates automatically when its parameter array is non-empty (or when `serviceHealthEnabled`, `resourceHealthEnabled`, or `workbook.enabled` is `true`). Omit any parameter to skip that module. Pass `existingCriticalActionGroupId` (and optionally `existingWarningActionGroupId`) to reuse existing Action Groups.
 
 ## Opinionated Alert Catalog
 
-### Compute & Apps
+### Compute & Ingress
 
 #### Container Apps (`modules/container-apps-alerts.bicep`)
 
@@ -138,7 +170,23 @@ Node rules split by `nodepool`. Pod health filters by `phase` only (avoiding the
 | `*-node-disk` | `node_disk_usage_percentage` (`nodepool`) | `Average > 85` (`nodeDiskThresholdPercent`) | `PT5M` / `PT15M` | Sev 1 |
 | `*-pods-unhealthy` | `kube_pod_status_phase` (`phase` in `Failed`, `Pending`) | `Average >= 1` (`unhealthyPodsThreshold`; `0` disables) | `PT5M` / `PT15M` | Sev 1 |
 
-### Data & State
+#### Application Gateway (`modules/app-gateway-alerts.bicep`)
+
+| Alert Rule | Metric / Filter | Aggregation & Default Threshold | Eval / Window | Severity |
+| :--- | :--- | :--- | :--- | :--- |
+| `*-unhealthy-hosts` | `UnhealthyHostCount` (`BackendSettingsPool`) | `Average >= 1` (`unhealthyHostThreshold`) | `PT1M` / `PT5M` | Sev 1 |
+| `*-http-5xx` | `ResponseStatus` (`HttpStatusGroup = '5xx'`) | `Total >= 10` (`http5xxThreshold`; `0` disables) | `PT1M` / `PT5M` | Sev 1 |
+| `*-failed-reqs` | `FailedRequests` (`BackendSettingsPool`) | `Total >= 10` (`failedRequestsThreshold`; `0` disables) | `PT5M` / `PT15M` | Sev 2 |
+
+#### Virtual Machines (`modules/virtual-machine-alerts.bicep`)
+
+| Alert Rule | Metric | Aggregation & Default Threshold | Eval / Window | Severity |
+| :--- | :--- | :--- | :--- | :--- |
+| `*-cpu-high` | `Percentage CPU` | `Average > 85` (`cpuThresholdPercent`) | `PT1M` / `PT5M` | Sev 2 |
+| `*-mem-low` | `Available Memory Bytes` | `Average < 512 MiB` (`minAvailableMemoryMb`; `0` disables) | `PT1M` / `PT5M` | Sev 1 |
+| `*-disk-queue` | `OS Disk Queue Depth` | `Average > 32` (`osDiskQueueDepthThreshold`; `0` disables) | `PT5M` / `PT15M` | Sev 2 |
+
+### Data, Cache & Security
 
 #### Azure SQL Database (`modules/sql-database-alerts.bicep`)
 
@@ -160,6 +208,22 @@ Node rules split by `nodepool`. Pod health filters by `phase` only (avoiding the
 | `*-iops-high` | `disk_iops_consumed_percentage` | `Average > 85` (`iopsThresholdPercent`; `0` disables) | `PT5M` / `PT15M` | Sev 2 |
 | `*-conns-high` | `active_connections` | `Maximum >= activeConnectionsThreshold` (`0` = disabled) | `PT1M` / `PT5M` | Sev 2 |
 
+#### Azure Cosmos DB (`modules/cosmos-db-alerts.bicep`)
+
+| Alert Rule | Metric / Filter | Aggregation & Default Threshold | Eval / Window | Severity |
+| :--- | :--- | :--- | :--- | :--- |
+| `*-ru-high` | `NormalizedRUConsumption` (`CollectionName`) | `Maximum >= 85` (`normalizedRuThresholdPercent`) | `PT1M` / `PT5M` | Sev 2 |
+| `*-http-429` | `TotalRequests` (`StatusCode = '429'`) | `Total >= 10` (`throttled429Threshold`; `0` disables) | `PT1M` / `PT5M` | Sev 1 |
+| `*-latency-high` | `ServerSideLatency` | `Average > 50` ms (`serverLatencyThresholdMs`; `0` disables) | `PT5M` / `PT15M` | Sev 2 |
+
+#### Azure Cache for Redis (`modules/redis-cache-alerts.bicep`)
+
+| Alert Rule | Metric | Aggregation & Default Threshold | Eval / Window | Severity |
+| :--- | :--- | :--- | :--- | :--- |
+| `*-mem-high` | `usedmemorypercentage` | `Average > 85` (`usedMemoryThresholdPercent`) | `PT1M` / `PT5M` | Sev 2 |
+| `*-server-load` | `serverLoad` | `Average > 80` (`serverLoadThresholdPercent`) | `PT1M` / `PT5M` | Sev 1 |
+| `*-conns-high` | `connectedclients` | `Maximum >= connectedClientsThreshold` (`0` = disabled) | `PT5M` / `PT5M` | Sev 2 |
+
 #### Storage Account (`modules/storage-account-alerts.bicep`)
 
 | Alert Rule | Metric / Filter | Aggregation & Default Threshold | Eval / Window | Severity |
@@ -176,15 +240,7 @@ Node rules split by `nodepool`. Pod health filters by `phase` only (avoiding the
 | `*-saturation` | `SaturationShoebox` | `Average > 75` (`saturationThresholdPercent`) | `PT1M` / `PT5M` | Sev 2 |
 | `*-latency-high` | `ServiceApiLatency` | `Average > 1000` ms (`latencyThresholdMs`; `0` disables) | `PT5M` / `PT15M` | Sev 2 |
 
-#### Azure Cosmos DB (`modules/cosmos-db-alerts.bicep`)
-
-| Alert Rule | Metric / Filter | Aggregation & Default Threshold | Eval / Window | Severity |
-| :--- | :--- | :--- | :--- | :--- |
-| `*-ru-high` | `NormalizedRUConsumption` (`CollectionName`) | `Maximum >= 85` (`normalizedRuThresholdPercent`) | `PT1M` / `PT5M` | Sev 2 |
-| `*-http-429` | `TotalRequests` (`StatusCode = '429'`) | `Total >= 10` (`throttled429Threshold`; `0` disables) | `PT1M` / `PT5M` | Sev 1 |
-| `*-latency-high` | `ServerSideLatency` | `Average > 50` ms (`serverLatencyThresholdMs`; `0` disables) | `PT5M` / `PT15M` | Sev 2 |
-
-### Messaging, Logs & Health
+### Messaging, Logs, Health & Suppression
 
 #### Service Bus (`modules/service-bus-dlq-alerts.bicep`)
 
@@ -211,29 +267,88 @@ All rules split by `EntityName` (default `['*']`).
 | `*-health-service` | `ServiceHealth` (`Incident`, `Maintenance`, `ActionRequired`) | `subscription().id` | Critical |
 | `*-health-resource` | `ResourceHealth` (`Unavailable`, `Degraded`) | `resourceHealthScopeId` (default: `resourceGroup().id`) | Critical |
 
+#### Maintenance Windows & Workbook
+
+- **Alert Processing Rules (`modules/alert-processing-rule.bicep`):** Weekly recurring `RemoveAllActionGroups` rules suppress notifications during planned patching while continuing to record alert events in Azure Monitor.
+- **Azure Monitor Workbook (`modules/alerts-workbook.bicep`):** Shared single-pane dashboard (`dashboards/alerts-overview.workbook.json`) displaying active alerts by severity via Resource Graph and the top 20 billable Log Analytics tables over the last 24 hours.
+
+## Runbooks
+
+Actionable triage guides linked directly from high-severity alert descriptions and `customProperties`:
+
+| Alert Family | Runbook |
+| :--- | :--- |
+| Service Bus DLQ depth | [docs/runbooks/service-bus-dlq.md](docs/runbooks/service-bus-dlq.md) |
+| Log Analytics ingestion spike & daily cap | [docs/runbooks/log-analytics-ingestion-spike.md](docs/runbooks/log-analytics-ingestion-spike.md) |
+| Container Apps crash loop / restarts | [docs/runbooks/container-apps-crash-loop.md](docs/runbooks/container-apps-crash-loop.md) |
+| Cosmos DB HTTP 429 throttling | [docs/runbooks/cosmos-db-throttling.md](docs/runbooks/cosmos-db-throttling.md) |
+
+## Estimated Azure Monitor Cost (FinOps)
+
+Indicative pay-as-you-go list prices (verify current regional pricing on the [Azure Monitor pricing page](https://azure.microsoft.com/pricing/details/monitor/)):
+
+| Resource Type | Unit Cost (Approx.) | Typical `examples/prod.bicepparam` Qty | Est. Monthly Cost |
+| :--- | :--- | :--- | :--- |
+| Metric Alerts (`metricAlerts`) | ~\$0.10 / metric time-series monitored | ~45 rules | ~\$4.50+ (scales with dimension series) |
+| Scheduled Query Rules (`scheduledQueryRules`) | ~\$1.50 / rule (`PT1H` eval) | 2 rules | ~\$3.00 |
+| Activity Log Alerts (`activityLogAlerts`) | \$0.00 | 2 rules | \$0.00 |
+| Alert Processing Rules (`actionRules`) | \$0.00 | 1 rule | \$0.00 |
+| Action Groups & Workbooks | \$0.00 (SMS/voice billed per message) | 2 groups + 1 workbook | \$0.00 |
+| **Total baseline overhead** | — | — | **~\$7.50 / month** |
+
+> A single caught runaway Log Analytics ingestion loop (for example, 50 GB/day extra at ~\$2.76/GB ≈ \$138/day) pays for this entire alerting stack in minutes.
+
 ## Bicep Best Practices & Security
 
-- **Strict analyzer enforcement (`bicepconfig.json`):** 25 core Bicep rules configured at `level: "error"`—including `no-explicit-any`, `no-unused-imports`, `no-loc-expr-outside-params`, `nested-deployment-template-scoping`, `secure-params-in-nested-deploy`, `max-params`, `max-outputs`, and `use-resource-symbol-reference`—plus canonical `formatting` settings.
-- **Strongly typed schemas end-to-end:** Shared `@export()` types in [types/alert-types.bicep](types/alert-types.bicep) replace untyped `object`/`array` parameters and outputs with `tagsMap` (`{ *: string }`), bounded numeric constraints (`@minValue` / `@maxValue`), `@minLength(1)` guards, and typed output records.
-- **Safe naming & ARM limits:** All nested module deployment names are bounded with `take(..., 64)`, and Action Group `groupShortName` strips `-`/`_` and truncates the prefix to 8 characters before appending `crit`/`warn` so short names stay `<= 12` chars and never collide.
-- **Flexible environment parameter:** Uses `@minLength(2) @maxLength(12)` instead of a rigid `@allowed` list so teams can deploy `uat`, `canary`, `sandbox`, etc. without editing the template.
-- **Webhook security:** Prefer `useAadAuth: true` (Microsoft Entra ID auth with `objectId`, `identifierUri`, and `tenantId`) over embedding secrets or tokens directly inside `serviceUri`. Note that Bicep prohibits `@secure()` on array properties inside user-defined types, so secret-bearing webhook URLs should never be committed in `.bicepparam` files.
-- **Azure Monitor guardrails:**
-  - `useCommonAlertSchema: true` across email, webhook, and ARM role receivers.
-  - `autoMitigate: true` on all metric and scheduled query alerts (never paired with mutually exclusive `muteActionsDuration`).
-  - `overrideQueryTimeRange: 'P2D'` stays within Azure Monitor's 48-hour KQL lookback cap.
-  - `skipQueryValidation: true` default prevents failures on newly provisioned Log Analytics workspaces.
-  - Regional placement: `global` for `actionGroups`, `metricAlerts`, and `activityLogAlerts`; workspace region for `scheduledQueryRules`.
-- **Module metadata & CI:** Every template declares AVM-style `metadata name` and `metadata description`, and [.github/workflows/validate.yml](.github/workflows/validate.yml) runs `./scripts/validate.sh` on every push and pull request.
+- **Strict analyzer enforcement (`bicepconfig.json`):** 25 core Bicep rules at `level: "error"` plus canonical `formatting` settings.
+- **Strongly typed schemas end-to-end:** Shared `@export()` types in [types/alert-types.bicep](types/alert-types.bicep) enforce `tagsMap` (`{ *: string }`), numeric bounds (`@minValue` / `@maxValue`), `@minLength(1)` guards, and strongly typed outputs.
+- **Safe naming & ARM limits:** All nested deployment names are bounded with `take(..., 64)`, and Action Group `groupShortName` strips `-`/`_` and truncates the prefix to 8 chars before appending `crit`/`warn` (`<= 12` chars, collision-free).
+- **Webhook security:** Prefer `useAadAuth: true` (Microsoft Entra ID auth) over embedding secrets inside `serviceUri`. Never commit secret-bearing webhook URLs in `.bicepparam` files.
+- **Azure Monitor guardrails:** Common Alert Schema enabled by default, `autoMitigate: true` without mutually exclusive `muteActionsDuration`, `overrideQueryTimeRange: 'P2D'` 48-hour KQL lookback cap, `skipQueryValidation: true` for fresh workspaces, and `global` vs. regional placement.
 
-## Local Validation
+## Publishing to a Private Bicep Registry (ACR)
 
-Requires [Bicep CLI](https://learn.microsoft.com/azure/azure-resource-manager/bicep/install) (standalone `bicep` or via `az bicep`).
+Platform teams can publish individual modules into an Azure Container Registry for versioned cross-repo reuse:
 
 ```bash
-# Check formatting, strict linting, and compilation (zero warnings allowed)
+bicep publish modules/service-bus-dlq-alerts.bicep \
+  --target br:<myregistry>.azurecr.io/bicep/modules/service-bus-dlq-alerts:1.1.0 \
+  --documentation-uri https://github.com/RockAutomaton/azure-alerts-bicep-kit
+```
+
+Consume from another Bicep template:
+
+```bicep
+module sbAlerts 'br:<myregistry>.azurecr.io/bicep/modules/service-bus-dlq-alerts:1.1.0' = {
+  name: 'orders-sb-alerts'
+  params: {
+    namePrefix: 'orders-prod'
+    config: {
+      namespaceId: serviceBus.id
+    }
+    criticalActionGroupId: criticalAg.id
+    warningActionGroupId: warningAg.id
+  }
+}
+```
+
+## Local Validation & Testing
+
+Requires [Bicep CLI](https://learn.microsoft.com/azure/azure-resource-manager/bicep/install) (standalone `bicep` or via `az bicep`) and Python 3 (for zero-dependency contract tests).
+
+```bash
+# Check formatting, strict linting, compilation, and run contract tests
 ./scripts/validate.sh
 
 # Auto-format all .bicep files before validating
 ./scripts/validate.sh --fix
+
+# Run contract tests standalone
+python3 -m unittest discover -s tests -v
 ```
+
+GitHub Actions ([.github/workflows/validate.yml](.github/workflows/validate.yml)) runs the full validation suite **plus [PSRule for Azure](https://azure.github.io/PSRule.Rules.Azure/)** (`ps-rule.yaml`) on every push and pull request to `main`.
+
+## License
+
+Released under the [MIT License](LICENSE).

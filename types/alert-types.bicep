@@ -330,6 +330,105 @@ type healthAlertsConfig = {
   resourceHealthScopeId: string?
 }
 
+@export()
+@description('Target Azure Application Gateway and optional alert threshold overrides.')
+type appGatewayConfig = {
+  @minLength(1)
+  @description('Full Azure resource ID of the Application Gateway.')
+  gatewayId: string
+  @description('Optional short name used in alert rule names. Defaults to the gateway name parsed from gatewayId.')
+  name: string?
+  @minValue(1)
+  @description('Average unhealthy backend host count per pool over 5 minutes (Sev 1). Defaults to 1.')
+  unhealthyHostThreshold: int?
+  @minValue(0)
+  @description('Total HTTP 5xx responses over 5 minutes (Sev 1). Defaults to 10; set to 0 to disable.')
+  http5xxThreshold: int?
+  @minValue(0)
+  @description('Total failed requests per backend pool over 15 minutes (Sev 2). Defaults to 10; set to 0 to disable.')
+  failedRequestsThreshold: int?
+}
+
+@export()
+@description('Target Azure Cache for Redis and optional alert threshold overrides.')
+type redisCacheConfig = {
+  @minLength(1)
+  @description('Full Azure resource ID of the Azure Cache for Redis instance.')
+  cacheId: string
+  @description('Optional short name used in alert rule names. Defaults to the cache name parsed from cacheId.')
+  name: string?
+  @minValue(1)
+  @maxValue(100)
+  @description('Average used memory percentage over 5 minutes (Sev 2). Defaults to 85.')
+  usedMemoryThresholdPercent: int?
+  @minValue(1)
+  @maxValue(100)
+  @description('Average Redis server load percentage over 5 minutes (Sev 1). Defaults to 80.')
+  serverLoadThresholdPercent: int?
+  @minValue(0)
+  @description('Maximum connected clients over 5 minutes (Sev 2). Defaults to 0 (disabled because limits vary by SKU).')
+  connectedClientsThreshold: int?
+}
+
+@export()
+@description('Target Azure Virtual Machine and optional alert threshold overrides.')
+type virtualMachineConfig = {
+  @minLength(1)
+  @description('Full Azure resource ID of the Virtual Machine.')
+  vmId: string
+  @description('Optional short name used in alert rule names. Defaults to the VM name parsed from vmId.')
+  name: string?
+  @minValue(1)
+  @maxValue(100)
+  @description('Average CPU percentage over 5 minutes (Sev 2). Defaults to 85.')
+  cpuThresholdPercent: int?
+  @minValue(0)
+  @description('Minimum average available memory in MiB over 5 minutes (Sev 1). Defaults to 512; set to 0 to disable.')
+  minAvailableMemoryMb: int?
+  @minValue(0)
+  @description('Average OS disk queue depth over 15 minutes (Sev 2). Defaults to 32; set to 0 to disable.')
+  osDiskQueueDepthThreshold: int?
+}
+
+@export()
+@description('Recurring weekly Alert Processing Rule used to suppress notifications during planned maintenance.')
+type maintenanceWindowConfig = {
+  @minLength(1)
+  @description('Unique resource name of the Alert Processing Rule.')
+  name: string
+  @description('Optional description explaining the maintenance window.')
+  description: string?
+  @description('Optional list of Azure resource IDs scoped by the suppression rule. Defaults to [resourceGroup().id].')
+  scopes: string[]?
+  @description('Time zone identifier for the recurrence schedule (for example, "UTC"). Defaults to "UTC".')
+  timeZone: string?
+  @description('Days of the week on which notifications are suppressed.')
+  daysOfWeek: ('Sunday' | 'Monday' | 'Tuesday' | 'Wednesday' | 'Thursday' | 'Friday' | 'Saturday')[]
+  @minLength(8)
+  @maxLength(8)
+  @description('Recurrence start time in HH:mm:ss format (for example, "01:00:00").')
+  startTime: string
+  @minLength(8)
+  @maxLength(8)
+  @description('Recurrence end time in HH:mm:ss format (for example, "05:00:00").')
+  endTime: string
+  @description('Enable or disable the suppression rule. Defaults to true.')
+  enabled: bool?
+}
+
+@export()
+@description('Optional Azure Monitor Workbook configuration for centralized alert triage and FinOps ingestion visibility.')
+type workbookConfig = {
+  @description('Enable deployment of the shared Azure Monitor Alerts Overview workbook. Defaults to false.')
+  enabled: bool?
+  @description('Display name shown in the Azure Monitor Workbooks gallery.')
+  displayName: string?
+  @description('Optional linked resource ID (for example, Log Analytics workspace). Defaults to the first supplied workspace or "azure monitor".')
+  sourceResourceId: string?
+  @description('Optional Azure region for the workbook resource. Defaults to the root location parameter.')
+  location: string?
+}
+
 // ---------------------------------------------------------------------------
 // Strongly typed output shapes
 // ---------------------------------------------------------------------------
@@ -437,4 +536,38 @@ type aksAlertsOutput = {
 type healthAlertsOutput = {
   serviceHealthAlertId: string
   resourceHealthAlertId: string
+}
+
+@export()
+@description('Alert rule IDs deployed for an Application Gateway.')
+type appGatewayAlertsOutput = {
+  name: string
+  unhealthyHostsAlertId: string
+  http5xxAlertId: string
+  failedRequestsAlertId: string
+}
+
+@export()
+@description('Alert rule IDs deployed for an Azure Cache for Redis instance.')
+type redisCacheAlertsOutput = {
+  name: string
+  usedMemoryAlertId: string
+  serverLoadAlertId: string
+  connectedClientsAlertId: string
+}
+
+@export()
+@description('Alert rule IDs deployed for a Virtual Machine.')
+type virtualMachineAlertsOutput = {
+  name: string
+  cpuAlertId: string
+  availableMemoryAlertId: string
+  osDiskQueueAlertId: string
+}
+
+@export()
+@description('Alert Processing Rule resource identity deployed for a maintenance window.')
+type maintenanceWindowOutput = {
+  name: string
+  id: string
 }
