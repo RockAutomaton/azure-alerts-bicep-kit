@@ -28,7 +28,7 @@ var minAvailability = config.?minAvailabilityPercent ?? 99
 var saturationThreshold = config.?saturationThresholdPercent ?? 75
 var latencyThresholdMs = config.?latencyThresholdMs ?? 1000
 
-resource availabilityAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = {
+resource availabilityAlert 'Microsoft.Insights/metricAlerts@2026-01-01' = {
   name: '${namePrefix}-kv-${vaultName}-avail-low'
   location: 'global'
   tags: tags
@@ -64,7 +64,7 @@ resource availabilityAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = {
   }
 }
 
-resource saturationAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = {
+resource saturationAlert 'Microsoft.Insights/metricAlerts@2026-01-01' = {
   name: '${namePrefix}-kv-${vaultName}-saturation'
   location: 'global'
   tags: tags
@@ -100,7 +100,7 @@ resource saturationAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = {
   }
 }
 
-resource latencyAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = if (latencyThresholdMs > 0) {
+resource latencyAlert 'Microsoft.Insights/metricAlerts@2026-01-01' = if (latencyThresholdMs > 0) {
   name: '${namePrefix}-kv-${vaultName}-latency-high'
   location: 'global'
   tags: tags

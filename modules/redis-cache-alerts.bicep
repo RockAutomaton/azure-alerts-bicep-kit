@@ -28,7 +28,7 @@ var usedMemoryThreshold = config.?usedMemoryThresholdPercent ?? 85
 var serverLoadThreshold = config.?serverLoadThresholdPercent ?? 80
 var connectedClientsThreshold = config.?connectedClientsThreshold ?? 0
 
-resource usedMemoryAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = {
+resource usedMemoryAlert 'Microsoft.Insights/metricAlerts@2026-01-01' = {
   name: '${namePrefix}-redis-${cacheName}-mem-high'
   location: 'global'
   tags: tags
@@ -64,7 +64,7 @@ resource usedMemoryAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = {
   }
 }
 
-resource serverLoadAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = {
+resource serverLoadAlert 'Microsoft.Insights/metricAlerts@2026-01-01' = {
   name: '${namePrefix}-redis-${cacheName}-server-load'
   location: 'global'
   tags: tags
@@ -100,7 +100,7 @@ resource serverLoadAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = {
   }
 }
 
-resource connectedClientsAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = if (connectedClientsThreshold > 0) {
+resource connectedClientsAlert 'Microsoft.Insights/metricAlerts@2026-01-01' = if (connectedClientsThreshold > 0) {
   name: '${namePrefix}-redis-${cacheName}-conns-high'
   location: 'global'
   tags: tags

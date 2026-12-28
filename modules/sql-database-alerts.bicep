@@ -30,7 +30,7 @@ var storageThreshold = config.?storageThresholdPercent ?? 85
 var deadlockThreshold = config.?deadlockThreshold ?? 1
 var failedConnectionsThreshold = config.?failedConnectionsThreshold ?? 5
 
-resource cpuAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = if (cpuThreshold > 0) {
+resource cpuAlert 'Microsoft.Insights/metricAlerts@2026-01-01' = if (cpuThreshold > 0) {
   name: '${namePrefix}-sql-${dbName}-cpu-high'
   location: 'global'
   tags: tags
@@ -66,7 +66,7 @@ resource cpuAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = if (cpuThreshol
   }
 }
 
-resource dtuAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = if (dtuThreshold > 0) {
+resource dtuAlert 'Microsoft.Insights/metricAlerts@2026-01-01' = if (dtuThreshold > 0) {
   name: '${namePrefix}-sql-${dbName}-dtu-high'
   location: 'global'
   tags: tags
@@ -102,7 +102,7 @@ resource dtuAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = if (dtuThreshol
   }
 }
 
-resource storageAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = if (storageThreshold > 0) {
+resource storageAlert 'Microsoft.Insights/metricAlerts@2026-01-01' = if (storageThreshold > 0) {
   name: '${namePrefix}-sql-${dbName}-storage-high'
   location: 'global'
   tags: tags
@@ -138,7 +138,7 @@ resource storageAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = if (storage
   }
 }
 
-resource deadlockAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = if (deadlockThreshold > 0) {
+resource deadlockAlert 'Microsoft.Insights/metricAlerts@2026-01-01' = if (deadlockThreshold > 0) {
   name: '${namePrefix}-sql-${dbName}-deadlocks'
   location: 'global'
   tags: tags
@@ -174,7 +174,7 @@ resource deadlockAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = if (deadlo
   }
 }
 
-resource failedConnectionsAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = if (failedConnectionsThreshold > 0) {
+resource failedConnectionsAlert 'Microsoft.Insights/metricAlerts@2026-01-01' = if (failedConnectionsThreshold > 0) {
   name: '${namePrefix}-sql-${dbName}-conn-failed'
   location: 'global'
   tags: tags

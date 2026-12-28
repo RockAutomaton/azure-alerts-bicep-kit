@@ -28,7 +28,7 @@ var unhealthyHostThreshold = config.?unhealthyHostThreshold ?? 1
 var http5xxThreshold = config.?http5xxThreshold ?? 10
 var failedRequestsThreshold = config.?failedRequestsThreshold ?? 10
 
-resource unhealthyHostsAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = {
+resource unhealthyHostsAlert 'Microsoft.Insights/metricAlerts@2026-01-01' = {
   name: '${namePrefix}-agw-${gatewayName}-unhealthy-hosts'
   location: 'global'
   tags: tags
@@ -73,7 +73,7 @@ resource unhealthyHostsAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = {
   }
 }
 
-resource http5xxAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = if (http5xxThreshold > 0) {
+resource http5xxAlert 'Microsoft.Insights/metricAlerts@2026-01-01' = if (http5xxThreshold > 0) {
   name: '${namePrefix}-agw-${gatewayName}-http-5xx'
   location: 'global'
   tags: tags
@@ -118,7 +118,7 @@ resource http5xxAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = if (http5xx
   }
 }
 
-resource failedRequestsAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = if (failedRequestsThreshold > 0) {
+resource failedRequestsAlert 'Microsoft.Insights/metricAlerts@2026-01-01' = if (failedRequestsThreshold > 0) {
   name: '${namePrefix}-agw-${gatewayName}-failed-reqs'
   location: 'global'
   tags: tags

@@ -29,7 +29,7 @@ var minAvailableMemoryMb = config.?minAvailableMemoryMb ?? 512
 var minAvailableMemoryBytes = minAvailableMemoryMb * 1048576
 var osDiskQueueThreshold = config.?osDiskQueueDepthThreshold ?? 32
 
-resource cpuAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = {
+resource cpuAlert 'Microsoft.Insights/metricAlerts@2026-01-01' = {
   name: '${namePrefix}-vm-${vmName}-cpu-high'
   location: 'global'
   tags: tags
@@ -65,7 +65,7 @@ resource cpuAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = {
   }
 }
 
-resource availableMemoryAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = if (minAvailableMemoryMb > 0) {
+resource availableMemoryAlert 'Microsoft.Insights/metricAlerts@2026-01-01' = if (minAvailableMemoryMb > 0) {
   name: '${namePrefix}-vm-${vmName}-mem-low'
   location: 'global'
   tags: tags
@@ -101,7 +101,7 @@ resource availableMemoryAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = if 
   }
 }
 
-resource osDiskQueueAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = if (osDiskQueueThreshold > 0) {
+resource osDiskQueueAlert 'Microsoft.Insights/metricAlerts@2026-01-01' = if (osDiskQueueThreshold > 0) {
   name: '${namePrefix}-vm-${vmName}-disk-queue'
   location: 'global'
   tags: tags

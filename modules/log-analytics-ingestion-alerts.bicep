@@ -64,7 +64,7 @@ var dailyCapQuery = join(
   '\n'
 )
 
-resource ingestionSpikeAlert 'Microsoft.Insights/scheduledQueryRules@2023-12-01' = {
+resource ingestionSpikeAlert 'Microsoft.Insights/scheduledQueryRules@2026-03-01' = {
   name: '${namePrefix}-law-${workspaceName}-ingestion-spike'
   location: workspaceLocation
   tags: tags
@@ -120,7 +120,7 @@ resource ingestionSpikeAlert 'Microsoft.Insights/scheduledQueryRules@2023-12-01'
   }
 }
 
-resource dailyCapAlert 'Microsoft.Insights/scheduledQueryRules@2023-12-01' = if (dailyCapGb > 0) {
+resource dailyCapAlert 'Microsoft.Insights/scheduledQueryRules@2026-03-01' = if (dailyCapGb > 0) {
   name: '${namePrefix}-law-${workspaceName}-daily-cap'
   location: workspaceLocation
   tags: tags

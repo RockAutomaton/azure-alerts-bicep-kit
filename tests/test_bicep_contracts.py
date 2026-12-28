@@ -7,6 +7,7 @@ structural, Azure Monitor platform, naming, placeholder, and documentation invar
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 import re
 import shutil
@@ -18,9 +19,9 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 
 EXPECTED_API_VERSIONS = {
     "Microsoft.Insights/actionGroups": "2023-01-01",
-    "Microsoft.Insights/metricAlerts": "2018-03-01",
-    "Microsoft.Insights/scheduledQueryRules": "2023-12-01",
-    "Microsoft.Insights/activityLogAlerts": "2020-10-01",
+    "Microsoft.Insights/metricAlerts": "2026-01-01",
+    "Microsoft.Insights/scheduledQueryRules": "2026-03-01",
+    "Microsoft.Insights/activityLogAlerts": "2026-01-01",
     "Microsoft.AlertsManagement/actionRules": "2021-08-08",
     "Microsoft.Insights/workbooks": "2023-06-01",
 }
@@ -40,9 +41,28 @@ REQUIRED_RUNBOOKS = [
 ]
 
 
+def _parse_bicep_version(binary: str) -> tuple[int, ...]:
+    proc = subprocess.run([binary, "--version"], capture_output=True, text=True, check=False)
+    match = re.search(r"(\d+\.\d+\.\d+)", proc.stdout + proc.stderr)
+    return tuple(int(part) for part in match.group(1).split(".")) if match else (0,)
+
+
 def _bicep_cmd() -> list[str]:
-    if shutil.which("bicep"):
-        return ["bicep"]
+    override = os.environ.get("BICEP_BIN")
+    if override:
+        return [override]
+
+    candidates: list[str] = []
+    on_path = shutil.which("bicep")
+    if on_path:
+        candidates.append(on_path)
+    az_managed = Path.home() / ".azure" / "bin" / "bicep"
+    if az_managed.is_file() and os.access(az_managed, os.X_OK):
+        candidates.append(str(az_managed))
+
+    if candidates:
+        best = max(candidates, key=_parse_bicep_version)
+        return [best]
     if shutil.which("az"):
         return ["az", "bicep"]
     raise RuntimeError("Neither 'bicep' nor 'az' CLI found in PATH.")

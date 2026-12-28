@@ -28,7 +28,7 @@ var minAvailability = config.?minAvailabilityPercent ?? 99
 var e2eLatencyThresholdMs = config.?e2eLatencyThresholdMs ?? 1000
 var errorTransactionsThreshold = config.?errorTransactionsThreshold ?? 10
 
-resource availabilityAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = {
+resource availabilityAlert 'Microsoft.Insights/metricAlerts@2026-01-01' = {
   name: '${namePrefix}-st-${storageName}-avail-low'
   location: 'global'
   tags: tags
@@ -64,7 +64,7 @@ resource availabilityAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = {
   }
 }
 
-resource latencyAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = if (e2eLatencyThresholdMs > 0) {
+resource latencyAlert 'Microsoft.Insights/metricAlerts@2026-01-01' = if (e2eLatencyThresholdMs > 0) {
   name: '${namePrefix}-st-${storageName}-latency-high'
   location: 'global'
   tags: tags
@@ -100,7 +100,7 @@ resource latencyAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = if (e2eLate
   }
 }
 
-resource transactionErrorsAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = if (errorTransactionsThreshold > 0) {
+resource transactionErrorsAlert 'Microsoft.Insights/metricAlerts@2026-01-01' = if (errorTransactionsThreshold > 0) {
   name: '${namePrefix}-st-${storageName}-tx-errors'
   location: 'global'
   tags: tags

@@ -30,7 +30,7 @@ var restartThreshold = target.?restartCountThreshold ?? 3
 var http5xxThreshold = target.?http5xxThreshold ?? 10
 var minReplicasThreshold = target.?minReplicasThreshold ?? 0
 
-resource cpuHighAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = {
+resource cpuHighAlert 'Microsoft.Insights/metricAlerts@2026-01-01' = {
   name: '${namePrefix}-ca-${appName}-cpu-high'
   location: 'global'
   tags: tags
@@ -66,7 +66,7 @@ resource cpuHighAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = {
   }
 }
 
-resource memoryHighAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = {
+resource memoryHighAlert 'Microsoft.Insights/metricAlerts@2026-01-01' = {
   name: '${namePrefix}-ca-${appName}-mem-high'
   location: 'global'
   tags: tags
@@ -102,7 +102,7 @@ resource memoryHighAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = {
   }
 }
 
-resource restartsAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = {
+resource restartsAlert 'Microsoft.Insights/metricAlerts@2026-01-01' = {
   name: '${namePrefix}-ca-${appName}-restarts'
   location: 'global'
   tags: tags
@@ -138,7 +138,7 @@ resource restartsAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = {
   }
 }
 
-resource http5xxAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = if (http5xxThreshold > 0) {
+resource http5xxAlert 'Microsoft.Insights/metricAlerts@2026-01-01' = if (http5xxThreshold > 0) {
   name: '${namePrefix}-ca-${appName}-http-5xx'
   location: 'global'
   tags: tags
@@ -183,7 +183,7 @@ resource http5xxAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = if (http5xx
   }
 }
 
-resource minReplicasAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = if (minReplicasThreshold > 0) {
+resource minReplicasAlert 'Microsoft.Insights/metricAlerts@2026-01-01' = if (minReplicasThreshold > 0) {
   name: '${namePrefix}-ca-${appName}-replicas-low'
   location: 'global'
   tags: tags

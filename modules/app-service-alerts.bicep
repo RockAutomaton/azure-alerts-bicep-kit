@@ -30,7 +30,7 @@ var responseTimeThresholdSec = config.?responseTimeThresholdSec ?? 5
 var planCpuThreshold = config.?planCpuThresholdPercent ?? 85
 var planMemoryThreshold = config.?planMemoryThresholdPercent ?? 85
 
-resource http5xxAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = if (http5xxThreshold > 0) {
+resource http5xxAlert 'Microsoft.Insights/metricAlerts@2026-01-01' = if (http5xxThreshold > 0) {
   name: '${namePrefix}-app-${appName}-http-5xx'
   location: 'global'
   tags: tags
@@ -66,7 +66,7 @@ resource http5xxAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = if (http5xx
   }
 }
 
-resource responseTimeAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = if (responseTimeThresholdSec > 0) {
+resource responseTimeAlert 'Microsoft.Insights/metricAlerts@2026-01-01' = if (responseTimeThresholdSec > 0) {
   name: '${namePrefix}-app-${appName}-resp-time'
   location: 'global'
   tags: tags
@@ -102,7 +102,7 @@ resource responseTimeAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = if (re
   }
 }
 
-resource planCpuAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = if (!empty(planResourceId)) {
+resource planCpuAlert 'Microsoft.Insights/metricAlerts@2026-01-01' = if (!empty(planResourceId)) {
   name: '${namePrefix}-asp-${appName}-cpu-high'
   location: 'global'
   tags: tags
@@ -138,7 +138,7 @@ resource planCpuAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = if (!empty(
   }
 }
 
-resource planMemoryAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = if (!empty(planResourceId)) {
+resource planMemoryAlert 'Microsoft.Insights/metricAlerts@2026-01-01' = if (!empty(planResourceId)) {
   name: '${namePrefix}-asp-${appName}-mem-high'
   location: 'global'
   tags: tags

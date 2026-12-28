@@ -32,7 +32,7 @@ var entityNames = config.?entityNames ?? [
 var serverErrorsThreshold = config.?serverErrorsThreshold ?? 5
 var throttledRequestsThreshold = config.?throttledRequestsThreshold ?? 20
 
-resource dlqWarningAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = {
+resource dlqWarningAlert 'Microsoft.Insights/metricAlerts@2026-01-01' = {
   name: '${namePrefix}-sb-${namespaceName}-dlq-warn'
   location: 'global'
   tags: tags
@@ -75,7 +75,7 @@ resource dlqWarningAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = {
   }
 }
 
-resource dlqCriticalAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = {
+resource dlqCriticalAlert 'Microsoft.Insights/metricAlerts@2026-01-01' = {
   name: '${namePrefix}-sb-${namespaceName}-dlq-crit'
   location: 'global'
   tags: tags
@@ -118,7 +118,7 @@ resource dlqCriticalAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = {
   }
 }
 
-resource serverErrorsAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = if (serverErrorsThreshold > 0) {
+resource serverErrorsAlert 'Microsoft.Insights/metricAlerts@2026-01-01' = if (serverErrorsThreshold > 0) {
   name: '${namePrefix}-sb-${namespaceName}-server-errors'
   location: 'global'
   tags: tags
@@ -161,7 +161,7 @@ resource serverErrorsAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = if (se
   }
 }
 
-resource throttledRequestsAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = if (throttledRequestsThreshold > 0) {
+resource throttledRequestsAlert 'Microsoft.Insights/metricAlerts@2026-01-01' = if (throttledRequestsThreshold > 0) {
   name: '${namePrefix}-sb-${namespaceName}-throttled'
   location: 'global'
   tags: tags

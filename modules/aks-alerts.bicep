@@ -29,7 +29,7 @@ var nodeMemoryThreshold = config.?nodeMemoryThresholdPercent ?? 85
 var nodeDiskThreshold = config.?nodeDiskThresholdPercent ?? 85
 var unhealthyPodsThreshold = config.?unhealthyPodsThreshold ?? 1
 
-resource nodeCpuAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = {
+resource nodeCpuAlert 'Microsoft.Insights/metricAlerts@2026-01-01' = {
   name: '${namePrefix}-aks-${aksName}-node-cpu'
   location: 'global'
   tags: tags
@@ -74,7 +74,7 @@ resource nodeCpuAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = {
   }
 }
 
-resource nodeMemoryAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = {
+resource nodeMemoryAlert 'Microsoft.Insights/metricAlerts@2026-01-01' = {
   name: '${namePrefix}-aks-${aksName}-node-mem'
   location: 'global'
   tags: tags
@@ -119,7 +119,7 @@ resource nodeMemoryAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = {
   }
 }
 
-resource nodeDiskAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = {
+resource nodeDiskAlert 'Microsoft.Insights/metricAlerts@2026-01-01' = {
   name: '${namePrefix}-aks-${aksName}-node-disk'
   location: 'global'
   tags: tags
@@ -164,7 +164,7 @@ resource nodeDiskAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = {
   }
 }
 
-resource unhealthyPodsAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = if (unhealthyPodsThreshold > 0) {
+resource unhealthyPodsAlert 'Microsoft.Insights/metricAlerts@2026-01-01' = if (unhealthyPodsThreshold > 0) {
   name: '${namePrefix}-aks-${aksName}-pods-unhealthy'
   location: 'global'
   tags: tags

@@ -30,7 +30,7 @@ var storageThreshold = config.?storageThresholdPercent ?? 85
 var iopsThreshold = config.?iopsThresholdPercent ?? 85
 var activeConnectionsThreshold = config.?activeConnectionsThreshold ?? 0
 
-resource cpuAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = {
+resource cpuAlert 'Microsoft.Insights/metricAlerts@2026-01-01' = {
   name: '${namePrefix}-pg-${pgName}-cpu-high'
   location: 'global'
   tags: tags
@@ -66,7 +66,7 @@ resource cpuAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = {
   }
 }
 
-resource memoryAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = {
+resource memoryAlert 'Microsoft.Insights/metricAlerts@2026-01-01' = {
   name: '${namePrefix}-pg-${pgName}-mem-high'
   location: 'global'
   tags: tags
@@ -102,7 +102,7 @@ resource memoryAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = {
   }
 }
 
-resource storageAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = {
+resource storageAlert 'Microsoft.Insights/metricAlerts@2026-01-01' = {
   name: '${namePrefix}-pg-${pgName}-storage-high'
   location: 'global'
   tags: tags
@@ -138,7 +138,7 @@ resource storageAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = {
   }
 }
 
-resource iopsAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = if (iopsThreshold > 0) {
+resource iopsAlert 'Microsoft.Insights/metricAlerts@2026-01-01' = if (iopsThreshold > 0) {
   name: '${namePrefix}-pg-${pgName}-iops-high'
   location: 'global'
   tags: tags
@@ -174,7 +174,7 @@ resource iopsAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = if (iopsThresh
   }
 }
 
-resource activeConnectionsAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = if (activeConnectionsThreshold > 0) {
+resource activeConnectionsAlert 'Microsoft.Insights/metricAlerts@2026-01-01' = if (activeConnectionsThreshold > 0) {
   name: '${namePrefix}-pg-${pgName}-conns-high'
   location: 'global'
   tags: tags

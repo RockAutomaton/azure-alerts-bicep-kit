@@ -194,12 +194,12 @@ module warningActionGroup './modules/action-group.bicep' = if (createWarningActi
 }
 
 var resolvedCriticalActionGroupId = createCriticalActionGroup
-  ? criticalActionGroup.outputs.id
+  ? criticalActionGroup!.outputs.id
   : existingCriticalActionGroupId
 
 var resolvedWarningActionGroupId = !empty(existingWarningActionGroupId)
   ? existingWarningActionGroupId
-  : (createWarningActionGroup ? warningActionGroup.outputs.id : resolvedCriticalActionGroupId)
+  : (createWarningActionGroup ? warningActionGroup!.outputs.id : resolvedCriticalActionGroupId)
 
 module containerAppAlertModules './modules/container-apps-alerts.bicep' = [
   for (app, i) in containerApps: {
@@ -532,8 +532,8 @@ output aksAlerts aksAlertsOutput[] = [
 
 @description('Deployed Service Health and Resource Health Activity Log alert rule IDs.')
 output healthAlertIds healthAlertsOutput = {
-  serviceHealthAlertId: deployHealthAlerts ? healthAlertModule.outputs.serviceHealthAlertId : ''
-  resourceHealthAlertId: deployHealthAlerts ? healthAlertModule.outputs.resourceHealthAlertId : ''
+  serviceHealthAlertId: deployHealthAlerts ? healthAlertModule!.outputs.serviceHealthAlertId : ''
+  resourceHealthAlertId: deployHealthAlerts ? healthAlertModule!.outputs.resourceHealthAlertId : ''
 }
 
 @description('Deployed Application Gateway alert rule IDs.')
@@ -575,4 +575,4 @@ output maintenanceWindowRules maintenanceWindowOutput[] = [
 ]
 
 @description('Resource ID of the deployed Azure Monitor Workbook, or empty string if disabled.')
-output workbookId string = deployWorkbook ? alertsWorkbookModule.outputs.id : ''
+output workbookId string = deployWorkbook ? alertsWorkbookModule!.outputs.id : ''

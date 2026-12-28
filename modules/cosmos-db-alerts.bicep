@@ -28,7 +28,7 @@ var normalizedRuThreshold = config.?normalizedRuThresholdPercent ?? 85
 var throttled429Threshold = config.?throttled429Threshold ?? 10
 var serverLatencyThresholdMs = config.?serverLatencyThresholdMs ?? 50
 
-resource normalizedRuAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = {
+resource normalizedRuAlert 'Microsoft.Insights/metricAlerts@2026-01-01' = {
   name: '${namePrefix}-cosmos-${cosmosName}-ru-high'
   location: 'global'
   tags: tags
@@ -73,7 +73,7 @@ resource normalizedRuAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = {
   }
 }
 
-resource throttled429Alert 'Microsoft.Insights/metricAlerts@2018-03-01' = if (throttled429Threshold > 0) {
+resource throttled429Alert 'Microsoft.Insights/metricAlerts@2026-01-01' = if (throttled429Threshold > 0) {
   name: '${namePrefix}-cosmos-${cosmosName}-http-429'
   location: 'global'
   tags: tags
@@ -118,7 +118,7 @@ resource throttled429Alert 'Microsoft.Insights/metricAlerts@2018-03-01' = if (th
   }
 }
 
-resource serverLatencyAlert 'Microsoft.Insights/metricAlerts@2018-03-01' = if (serverLatencyThresholdMs > 0) {
+resource serverLatencyAlert 'Microsoft.Insights/metricAlerts@2026-01-01' = if (serverLatencyThresholdMs > 0) {
   name: '${namePrefix}-cosmos-${cosmosName}-latency-high'
   location: 'global'
   tags: tags

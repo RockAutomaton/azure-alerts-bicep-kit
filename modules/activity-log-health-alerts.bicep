@@ -1,5 +1,5 @@
 metadata name = 'Activity Log Service and Resource Health Alerts'
-metadata description = 'Deploys subscription-scoped Service Health and scoped Resource Health Activity Log alerts using Microsoft.Insights/activityLogAlerts@2020-10-01.'
+metadata description = 'Deploys subscription-scoped Service Health and scoped Resource Health Activity Log alerts using Microsoft.Insights/activityLogAlerts@2026-01-01.'
 
 targetScope = 'resourceGroup'
 
@@ -24,7 +24,7 @@ var serviceHealthEnabled = config.?serviceHealthEnabled ?? false
 var resourceHealthEnabled = config.?resourceHealthEnabled ?? false
 var resourceHealthScopeId = config.?resourceHealthScopeId ?? resourceGroup().id
 
-resource serviceHealthAlert 'Microsoft.Insights/activityLogAlerts@2020-10-01' = if (serviceHealthEnabled) {
+resource serviceHealthAlert 'Microsoft.Insights/activityLogAlerts@2026-01-01' = if (serviceHealthEnabled) {
   name: '${namePrefix}-health-service'
   location: 'global'
   tags: tags
@@ -68,7 +68,7 @@ resource serviceHealthAlert 'Microsoft.Insights/activityLogAlerts@2020-10-01' = 
   }
 }
 
-resource resourceHealthAlert 'Microsoft.Insights/activityLogAlerts@2020-10-01' = if (resourceHealthEnabled) {
+resource resourceHealthAlert 'Microsoft.Insights/activityLogAlerts@2026-01-01' = if (resourceHealthEnabled) {
   name: '${namePrefix}-health-resource'
   location: 'global'
   tags: tags

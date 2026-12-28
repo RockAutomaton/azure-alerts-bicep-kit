@@ -9,14 +9,37 @@ if [[ "${1:-}" == "--fix" ]]; then
   FIX_FORMAT=true
 fi
 
-if command -v bicep >/dev/null 2>&1; then
-  BICEP=(bicep)
-elif command -v az >/dev/null 2>&1; then
-  BICEP=(az bicep)
+bicep_version_key() {
+  local bin="$1"
+  "$bin" --version 2>&1 | grep -Eo '[0-9]+\.[0-9]+\.[0-9]+' | head -n1 | awk -F. '{ printf "%05d%05d%05d\n", $1, $2, $3 }'
+}
+
+if [[ -n "${BICEP_BIN:-}" ]]; then
+  BICEP=("$BICEP_BIN")
 else
-  echo "Error: neither 'bicep' nor 'az' CLI was found in PATH." >&2
-  exit 1
+  best_bin=""
+  best_ver=""
+  for candidate in "$(command -v bicep 2>/dev/null || true)" "${HOME}/.azure/bin/bicep"; do
+    if [[ -n "$candidate" && -x "$candidate" ]]; then
+      ver="$(bicep_version_key "$candidate" || true)"
+      if [[ -z "$best_bin" || "$ver" > "$best_ver" ]]; then
+        best_bin="$candidate"
+        best_ver="$ver"
+      fi
+    fi
+  done
+
+  if [[ -n "$best_bin" ]]; then
+    BICEP=("$best_bin")
+  elif command -v az >/dev/null 2>&1; then
+    BICEP=(az bicep)
+  else
+    echo "Error: neither 'bicep' nor 'az' CLI was found in PATH." >&2
+    exit 1
+  fi
 fi
+
+echo "Using Bicep: $("${BICEP[@]}" --version 2>/dev/null || "${BICEP[@]}" version 2>/dev/null)"
 
 check_bicep_file() {
   local file="$1"
