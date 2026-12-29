@@ -349,6 +349,10 @@ python3 -m unittest discover -s tests -v
 
 GitHub Actions ([.github/workflows/validate.yml](.github/workflows/validate.yml)) runs the full validation suite **plus [PSRule for Azure](https://azure.github.io/PSRule.Rules.Azure/)** (`ps-rule.yaml`) on every push and pull request to `main`.
 
+## Need This Deployed in Your Azure Tenant?
+
+I deliver fixed-fee Azure alerting, IaC, and health-check sprints directly into your subscription via **Rock Automaton** — [see services & pricing →](https://yellow-water-08d0f590f.5.azurestaticapps.net/#services)
+
 ## License
 
 Released under the [MIT License](LICENSE).
