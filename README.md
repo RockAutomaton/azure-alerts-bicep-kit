@@ -351,7 +351,7 @@ GitHub Actions ([.github/workflows/validate.yml](.github/workflows/validate.yml)
 
 ## Need This Deployed in Your Azure Tenant?
 
-I deliver fixed-fee Azure alerting, IaC, and health-check sprints directly into your subscription via **Rock Automaton** — [see services & pricing →](https://yellow-water-08d0f590f.5.azurestaticapps.net/#services)
+Explore the interactive Azure Alerting Coverage & Bicep Builder at [www.rockautomaton.com/tools#alerts](https://www.rockautomaton.com/tools#alerts).
 
 ## License
 
